@@ -74,7 +74,7 @@ Create **2 fine-grained GitHub Personal Access Tokens** at **GitHub → Settings
 ### 2. `hilos` → Any Consuming App Auto-PR
 - **Repository access:** Only select your consuming app repo(s) (e.g., `br1gonzales/kipu`, or any new product repo)
 - **Permissions:** **Contents: Read and write** + **Pull requests: Read and write**
-- Save it in `hilos` at **Settings → Secrets and variables → Actions → New repository secret** named **`KIPU_SYNC_TOKEN`** *(note: `sync-to-kipu.yml` gracefully skips with a warning if this secret isn't set yet)*.
+- Save it in `hilos` at **Settings → Security → Secrets and variables → Actions → New repository secret** named **`KIPU_SYNC_TOKEN`** *(direct link: `https://github.com/br1gonzales/hilos/settings/secrets/actions`; note: `sync-to-kipu.yml` gracefully skips with a warning if this secret isn't set yet)*.
 
 ### 3. Allow GitHub Actions to Open PRs in `hilos`
 - Go to **`hilos` → Settings → Actions → General → Workflow permissions**
