@@ -1,0 +1,27 @@
+{
+  "semantic": {
+    "brandName": { "$value": "Brand A (Fintech)", "$type": "string" },
+    "fontFamilyVariable": { "$value": "InterVariable", "$type": "fontFamily" },
+    "surface": {
+      "canvas": { "$value": "{color.neutral.950}", "$type": "color" },
+      "elevated": { "$value": "{color.neutral.900}", "$type": "color" },
+      "border": { "$value": "{color.neutral.800}", "$type": "color" }
+    },
+    "text": {
+      "primary": { "$value": "{color.neutral.50}", "$type": "color" },
+      "muted": { "$value": "{color.neutral.300}", "$type": "color" },
+      "onAction": { "$value": "{color.neutral.950}", "$type": "color" }
+    },
+    "action": {
+      "primary": { "$value": "{color.blue.300}", "$type": "color" },
+      "primaryPressed": { "$value": "{color.blue.400}", "$type": "color" },
+      "focusRing": { "$value": "{color.blue.300}", "$type": "color" }
+    },
+    "status": {
+      "danger": { "$value": "{color.red.300}", "$type": "color" }
+    },
+    "component": {
+      "buttonRadius": { "$value": "{radius.md}", "$type": "number" }
+    }
+  }
+}

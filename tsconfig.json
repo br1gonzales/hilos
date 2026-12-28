@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@ds/tokens": ["packages/tokens/dist/index.ts"],
+      "@ds/ui": ["packages/ui/src/index.ts"]
+    }
+  },
+  "include": [
+    "packages/tokens/dist/**/*.ts",
+    "packages/ui/src/**/*.ts",
+    "packages/ui/src/**/*.tsx",
+    "apps/demo/**/*.ts",
+    "apps/demo/**/*.tsx"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@ds/tokens",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./dist/index.ts",
+  "types": "./dist/index.ts",
+  "scripts": {
+    "sync:figma": "node ./scripts/sync-figma-variables.mjs",
+    "build": "node ./scripts/build-tokens.mjs"
+  }
+}

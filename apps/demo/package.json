@@ -1,0 +1,10 @@
+{
+  "name": "@ds/demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@ds/tokens": "1.0.0",
+    "@ds/ui": "1.0.0"
+  }
+}

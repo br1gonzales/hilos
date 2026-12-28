@@ -1,0 +1,58 @@
+name: Sync Figma Variables to Design Tokens
+
+on:
+  # 1. Manual trigger from GitHub Actions UI
+  workflow_dispatch:
+  # 2. Automated webhook trigger when designers publish Variables in Figma
+  repository_dispatch:
+    types: [figma_variables_published]
+  # 3. Nightly drift check
+  schedule:
+    - cron: '0 6 * * 1-5'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync-tokens:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Pull Figma Variables -> W3C DTCG JSON
+        env:
+          FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
+          FIGMA_FILE_KEY: ${{ secrets.FIGMA_FILE_KEY }}
+        run: npm run sync:figma
+
+      - name: Compile multi-brand themes (Style Dictionary v4)
+        run: npm run build:tokens
+
+      - name: Gate on WCAG 2.1 AA contrast, strict TS & XSS sanitizer tests
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Open automated Pull Request with token diffs
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: chore/figma-tokens-sync
+          commit-message: 'chore(tokens): sync Figma Variables and rebuild Style Dictionary v4 themes'
+          title: 'chore(tokens): Sync Figma Variables (Brand A/B/C Light & Dark)'
+          body: |
+            ## Automated Figma Variables Sync
+            - Converted updated Figma Variables into **W3C DTCG** `.tokens.json` files.
+            - Rebuilt typed **React Native 0.88** multi-brand themes via **Style Dictionary v4**.
+            - Verified **WCAG 2.1 AA contrast (>= 4.5:1)** across all 6 `brand x mode` combinations and strict TypeScript compilation.
+          delete-branch: true
