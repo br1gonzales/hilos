@@ -347,14 +347,28 @@ async function exportDtcg() {
   return outputs;
 }
 
+const GITHUB_TOKEN_KEY = 'hilos_github_pat';
+const GITHUB_REPO_KEY = 'hilos_github_repo';
+
 figma.ui.onmessage = async (msg) => {
   try {
-    if (msg.type === 'seed-variables') {
+    if (msg.type === 'load-settings') {
+      const token = (await figma.clientStorage.getAsync(GITHUB_TOKEN_KEY)) || '';
+      const repo = (await figma.clientStorage.getAsync(GITHUB_REPO_KEY)) || 'br1gonzales/hilos';
+      figma.ui.postMessage({ type: 'settings-loaded', token, repo });
+    } else if (msg.type === 'save-settings') {
+      await figma.clientStorage.setAsync(GITHUB_TOKEN_KEY, msg.token || '');
+      await figma.clientStorage.setAsync(GITHUB_REPO_KEY, msg.repo || 'br1gonzales/hilos');
+      figma.ui.postMessage({ type: 'settings-saved' });
+    } else if (msg.type === 'seed-variables') {
       const info = await seedVariables();
       figma.ui.postMessage({ type: 'seed-ok', info });
     } else if (msg.type === 'export-dtcg') {
       const payload = await exportDtcg();
       figma.ui.postMessage({ type: 'export-ok', payload });
+    } else if (msg.type === 'export-and-push') {
+      const payload = await exportDtcg();
+      figma.ui.postMessage({ type: 'push-ready', payload });
     }
   } catch (err) {
     figma.ui.postMessage({

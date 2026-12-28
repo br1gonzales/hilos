@@ -12,8 +12,20 @@
       background: var(--figma-color-bg, #fff);
     }
     h1 { font-size: 14px; margin: 0 0 6px; }
-    p { margin: 0 0 12px; opacity: 0.8; line-height: 1.4; }
-    .row { display: flex; gap: 8px; margin-bottom: 10px; }
+    p { margin: 0 0 10px; opacity: 0.8; line-height: 1.4; }
+    .row { display: flex; gap: 8px; margin-bottom: 8px; }
+    label { display: block; font-size: 11px; font-weight: 600; margin-bottom: 3px; }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--figma-color-border, #ccc);
+      background: var(--figma-color-bg-secondary, #f8fafc);
+      color: var(--figma-color-text, #111);
+      font-size: 11px;
+      margin-bottom: 8px;
+    }
     button {
       flex: 1;
       padding: 8px 10px;
@@ -28,6 +40,11 @@
       background: var(--figma-color-bg-secondary, #f1f5f9);
       color: var(--figma-color-text, #111);
     }
+    button.push {
+      background: #047857;
+      border-color: #047857;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
     #status {
       font-size: 11px;
       padding: 8px;
@@ -35,37 +52,59 @@
       background: var(--figma-color-bg-secondary, #f1f5f9);
       margin-bottom: 10px;
       min-height: 18px;
+      line-height: 1.35;
     }
     textarea {
       width: 100%;
-      height: 260px;
+      height: 155px;
       box-sizing: border-box;
       font-family: ui-monospace, SFMono-Regular, monospace;
-      font-size: 11px;
+      font-size: 10.5px;
       padding: 8px;
       border-radius: 6px;
       border: 1px solid var(--figma-color-border, #ccc);
       background: var(--figma-color-bg-secondary, #f8fafc);
       color: var(--figma-color-text, #111);
     }
+    details {
+      margin-bottom: 10px;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid var(--figma-color-border, #ccc);
+    }
+    summary { font-weight: 600; font-size: 11px; cursor: pointer; }
   </style>
 </head>
 <body>
-  <h1>RN 0.88 Multi-Brand Tokens</h1>
-  <p>Works on <b>Free / Starter, Pro, Org &amp; Enterprise</b> via the Figma Plugin API — no Enterprise REST API needed.</p>
+  <h1>Hilos — Multi-Brand Tokens Sync</h1>
+  <p>Works on <b>Free / Pro / Org / Enterprise</b> via the Figma Plugin API.</p>
+
+  <details>
+    <summary>GitHub Auto-Push Settings (saved locally in Figma)</summary>
+    <div style="margin-top:8px">
+      <label for="repoInput">Target Repo</label>
+      <input id="repoInput" type="text" value="br1gonzales/hilos" />
+      <label for="tokenInput">GitHub Fine-Grained PAT (Contents: Read &amp; Write)</label>
+      <input id="tokenInput" type="password" placeholder="github_pat_..." />
+      <button id="saveSettingsBtn" class="secondary" style="width:100%">Save Settings Locally</button>
+    </div>
+  </details>
 
   <div class="row">
     <button id="seedBtn">1. Seed Variables</button>
-    <button id="exportBtn" class="secondary">2. Export DTCG JSON</button>
+    <button id="exportBtn" class="secondary">2. Preview JSON</button>
+  </div>
+  <div class="row">
+    <button id="pushBtn" class="push">3. Save &amp; Push to Hilos (Triggers Kipu PR)</button>
   </div>
 
-  <div id="status">Ready. Click "Seed Variables" first, edit colors in Figma, then click "Export DTCG JSON".</div>
+  <div id="status">Ready. Seed variables once, tweak colors in Figma, then click Save &amp; Push!</div>
 
   <textarea id="output" placeholder="Exported W3C DTCG JSON will appear here..."></textarea>
 
   <div class="row" style="margin-top:8px">
     <button id="copyBtn" class="secondary" disabled>Copy JSON</button>
-    <button id="downloadBtn" class="secondary" disabled>Download figma-export.json</button>
+    <button id="downloadBtn" class="secondary" disabled>Download JSON</button>
   </div>
 
   <script>
@@ -73,6 +112,20 @@
     const outEl = document.getElementById('output');
     const copyBtn = document.getElementById('copyBtn');
     const downloadBtn = document.getElementById('downloadBtn');
+    const repoInput = document.getElementById('repoInput');
+    const tokenInput = document.getElementById('tokenInput');
+
+    parent.postMessage({ pluginMessage: { type: 'load-settings' } }, '*');
+
+    document.getElementById('saveSettingsBtn').onclick = () => {
+      parent.postMessage({
+        pluginMessage: {
+          type: 'save-settings',
+          token: tokenInput.value.trim(),
+          repo: repoInput.value.trim() || 'br1gonzales/hilos',
+        },
+      }, '*');
+    };
 
     document.getElementById('seedBtn').onclick = () => {
       statusEl.textContent = 'Creating Primitives & Brand A/B/C Light/Dark variables...';
@@ -84,13 +137,18 @@
       parent.postMessage({ pluginMessage: { type: 'export-dtcg' } }, '*');
     };
 
+    document.getElementById('pushBtn').onclick = () => {
+      if (!tokenInput.value.trim()) {
+        statusEl.textContent = 'Add your GitHub PAT inside "GitHub Auto-Push Settings" first!';
+        return;
+      }
+      statusEl.textContent = 'Exporting variables and dispatching GitHub Action on hilos...';
+      parent.postMessage({ pluginMessage: { type: 'export-and-push' } }, '*');
+    };
+
     copyBtn.onclick = async () => {
       outEl.select();
-      try {
-        await navigator.clipboard.writeText(outEl.value);
-      } catch {
-        document.execCommand('copy');
-      }
+      try { await navigator.clipboard.writeText(outEl.value); } catch { document.execCommand('copy'); }
       statusEl.textContent = 'Copied! Save as figma-export.json and run npm run import:figma.';
     };
 
@@ -105,20 +163,57 @@
       statusEl.textContent = 'Downloaded figma-export.json!';
     };
 
-    window.onmessage = (event) => {
+    async function dispatchToGitHub(payload) {
+      const repo = (repoInput.value.trim() || 'br1gonzales/hilos');
+      const token = tokenInput.value.trim();
+      const res = await fetch(`https://api.github.com/repos/${repo}/dispatches`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          event_type: 'figma_plugin_export',
+          client_payload: { tokens: payload },
+        }),
+      });
+
+      if (res.status === 204) {
+        statusEl.textContent = `Sent to ${repo}! GitHub Actions is rebuilding Style Dictionary v4, running WCAG checks, and preparing the PR.`;
+      } else {
+        const body = await res.text();
+        statusEl.textContent = `GitHub API error (${res.status}): ${body.slice(0, 180)}`;
+      }
+    }
+
+    window.onmessage = async (event) => {
       const msg = event.data.pluginMessage;
       if (!msg) return;
-      if (msg.type === 'seed-ok') {
+      if (msg.type === 'settings-loaded') {
+        tokenInput.value = msg.token || '';
+        repoInput.value = msg.repo || 'br1gonzales/hilos';
+      } else if (msg.type === 'settings-saved') {
+        statusEl.textContent = 'Saved GitHub settings locally in Figma (never committed to Git).';
+      } else if (msg.type === 'seed-ok') {
         const modeTxt = msg.info.multiModeUsed
-          ? 'single multi-mode "Semantic" collection'
-          : '6 separate 1-mode collections (Starter/Free plan fallback)';
-        statusEl.textContent =
-          `Done! Seeded ${msg.info.primitivesCount} primitives & ${msg.info.modesCount} modes (${modeTxt}). Open Local Variables in Figma to edit!`;
+          ? 'single multi-mode collection'
+          : '6 separate 1-mode collections (Free plan fallback)';
+        statusEl.textContent = `Seeded ${msg.info.primitivesCount} primitives & ${msg.info.modesCount} modes (${modeTxt}).`;
       } else if (msg.type === 'export-ok') {
         outEl.value = JSON.stringify(msg.payload, null, 2);
         copyBtn.disabled = false;
         downloadBtn.disabled = false;
-        statusEl.textContent = `Exported ${Object.keys(msg.payload).length} collection/mode bundles in W3C DTCG format!`;
+        statusEl.textContent = `Exported ${Object.keys(msg.payload).length} DTCG bundles.`;
+      } else if (msg.type === 'push-ready') {
+        outEl.value = JSON.stringify(msg.payload, null, 2);
+        copyBtn.disabled = false;
+        downloadBtn.disabled = false;
+        try {
+          await dispatchToGitHub(msg.payload);
+        } catch (err) {
+          statusEl.textContent = `Network error: ${err instanceof Error ? err.message : String(err)}`;
+        }
       } else if (msg.type === 'error') {
         statusEl.textContent = `Error: ${msg.message}`;
       }
