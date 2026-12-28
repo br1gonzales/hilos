@@ -215,5 +215,6 @@ declare module '@storybook/react' {
   export interface StoryObj<TProps = unknown> {
     args?: Partial<TProps>;
     globals?: Record<string, string>;
+    render?: (args: TProps) => React.ReactElement;
   }
 }

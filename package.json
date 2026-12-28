@@ -13,11 +13,13 @@
     "import:figma": "node packages/tokens/scripts/import-plugin-export.mjs",
     "build:tokens": "node packages/tokens/scripts/build-tokens.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "node --test packages/ui/__tests__/*.test.mjs"
+    "test": "node --test packages/ui/__tests__/*.test.mjs",
+    "storybook": "npm --workspace=@ds/demo run storybook",
+    "build-storybook": "npm --workspace=@ds/demo run build-storybook"
   },
   "devDependencies": {
     "@types/react": "^19.0.10",
     "style-dictionary": "^4.3.0",
-    "typescript": "^5.8.2"
+    "typescript": "^5.9.2"
   }
 }

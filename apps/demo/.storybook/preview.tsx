@@ -5,9 +5,8 @@ import type { BrandId, ThemeMode } from '@ds/tokens';
 import { ThemeProvider, useTheme } from '@ds/ui';
 
 /**
- * @storybook/react-native v8/v9 Cross-Platform Multi-Brand Decorator
- * Works identically on native iOS/Android on-device Storybook runners AND React Native Web
- * without relying on DOM-only `@storybook/addon-themes`.
+ * Cross-Platform Multi-Brand Decorator (Works on Storybook Web AND `@storybook/react-native`!)
+ * Toolbar dropdowns switch ALL 3 brands x Light/Dark live across every component & the Demo App.
  */
 export const globalTypes = {
   brand: {
@@ -44,8 +43,12 @@ function ThemedStoryCanvas({ children }: { children: React.ReactNode }) {
   return (
     <View
       style={{
-        flex: 1,
+        minHeight: 360,
+        maxWidth: 440,
         padding: theme.space.lg,
+        borderRadius: theme.radius.lg,
+        borderWidth: 1,
+        borderColor: theme.color.surface.border,
         backgroundColor: theme.color.surface.canvas,
       }}
     >
@@ -55,6 +58,10 @@ function ThemedStoryCanvas({ children }: { children: React.ReactNode }) {
 }
 
 const preview: Preview = {
+  parameters: {
+    layout: 'centered',
+    controls: { expanded: true },
+  },
   decorators: [
     (Story, context) => {
       const brand = (context.globals['brand'] as BrandId | undefined) ?? 'brand-a';
