@@ -110,7 +110,7 @@ Whether a new squad launches `retail-app`, `checkout-mobile`, or `kipu`:
 
 ## Everyday Designer → Developer Workflow
 
-1. **Figma Free / Starter:** Open your Figma file in **Figma Desktop**, run **Hilos — Multi-Brand Tokens Sync**, click **1. Seed Variables** (once), edit colors in **Local Variables**, then click **3. Save & Push to Hilos**.
+1. **Figma Free / Starter:** Open your Figma file in **Figma Desktop**, run **Hilos - Multi-Brand Design System**, click **1. Seed Variables** (once), edit colors in **Local Variables**, then click **3. Save & Push to Hilos**.
    - *Figma Enterprise alternative:* Webhook triggers `repository_dispatch: figma_variables_published` calling `GET /v1/files/:file_key/variables/local` via `FIGMA_TOKEN` & `FIGMA_FILE_KEY` secrets.
    - *Figma Pro / Org alternative:* Push DTCG JSON branches via **Tokens Studio**.
 2. **`hilos` automatically validates & opens a PR:** Runs Style Dictionary v4, checks **WCAG 2.1 AA contrast (`≥ 4.5:1`)** across all 6 `brand × mode` themes, and runs strict TypeScript + XSS tests.

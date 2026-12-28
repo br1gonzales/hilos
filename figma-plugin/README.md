@@ -1,4 +1,4 @@
-# Local Figma Plugin — RN 0.88 Multi-Brand Tokens Sync
+# Local Figma Plugin — Hilos - Multi-Brand Design System
 
 Works on **Starter / Free, Professional, Organization, and Enterprise** Figma plans via the **Figma Plugin API** (no Enterprise REST API plan required).
 
@@ -9,7 +9,7 @@ Works on **Starter / Free, Professional, Organization, and Enterprise** Figma pl
    ```text
    figma-plugin/manifest.json
    ```
-3. Run **RN 0.88 Multi-Brand Tokens Sync**:
+3. Run **Hilos - Multi-Brand Design System**:
    - Click **1. Seed Variables** — creates real Figma Variable Collections (`Primitives` + `Semantic` with 3 brands × Light/Dark, or 6 separate 1-mode collections automatically if you're on Starter/Free).
    - Open **Local Variables** in Figma and tweak any color (e.g., change `color/blue/600` to teal `#0F766E`).
    - Click **2. Export DTCG JSON** → **Download `figma-export.json`**.
