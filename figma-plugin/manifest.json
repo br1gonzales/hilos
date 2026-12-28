@@ -1,0 +1,12 @@
+{
+  "name": "RN 0.88 Multi-Brand Tokens Sync",
+  "id": "rn088-multibrand-tokens-sync",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["none"]
+  }
+}

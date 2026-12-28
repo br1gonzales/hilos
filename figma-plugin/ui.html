@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 12px;
+      margin: 0;
+      padding: 14px;
+      color: var(--figma-color-text, #111);
+      background: var(--figma-color-bg, #fff);
+    }
+    h1 { font-size: 14px; margin: 0 0 6px; }
+    p { margin: 0 0 12px; opacity: 0.8; line-height: 1.4; }
+    .row { display: flex; gap: 8px; margin-bottom: 10px; }
+    button {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--figma-color-border, #ccc);
+      background: var(--figma-color-bg-brand, #1D4ED8);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: var(--figma-color-bg-secondary, #f1f5f9);
+      color: var(--figma-color-text, #111);
+    }
+    #status {
+      font-size: 11px;
+      padding: 8px;
+      border-radius: 6px;
+      background: var(--figma-color-bg-secondary, #f1f5f9);
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+    textarea {
+      width: 100%;
+      height: 260px;
+      box-sizing: border-box;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 11px;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid var(--figma-color-border, #ccc);
+      background: var(--figma-color-bg-secondary, #f8fafc);
+      color: var(--figma-color-text, #111);
+    }
+  </style>
+</head>
+<body>
+  <h1>RN 0.88 Multi-Brand Tokens</h1>
+  <p>Works on <b>Free / Starter, Pro, Org &amp; Enterprise</b> via the Figma Plugin API — no Enterprise REST API needed.</p>
+
+  <div class="row">
+    <button id="seedBtn">1. Seed Variables</button>
+    <button id="exportBtn" class="secondary">2. Export DTCG JSON</button>
+  </div>
+
+  <div id="status">Ready. Click "Seed Variables" first, edit colors in Figma, then click "Export DTCG JSON".</div>
+
+  <textarea id="output" placeholder="Exported W3C DTCG JSON will appear here..."></textarea>
+
+  <div class="row" style="margin-top:8px">
+    <button id="copyBtn" class="secondary" disabled>Copy JSON</button>
+    <button id="downloadBtn" class="secondary" disabled>Download figma-export.json</button>
+  </div>
+
+  <script>
+    const statusEl = document.getElementById('status');
+    const outEl = document.getElementById('output');
+    const copyBtn = document.getElementById('copyBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    document.getElementById('seedBtn').onclick = () => {
+      statusEl.textContent = 'Creating Primitives & Brand A/B/C Light/Dark variables...';
+      parent.postMessage({ pluginMessage: { type: 'seed-variables' } }, '*');
+    };
+
+    document.getElementById('exportBtn').onclick = () => {
+      statusEl.textContent = 'Reading local variable collections & aliases...';
+      parent.postMessage({ pluginMessage: { type: 'export-dtcg' } }, '*');
+    };
+
+    copyBtn.onclick = async () => {
+      outEl.select();
+      try {
+        await navigator.clipboard.writeText(outEl.value);
+      } catch {
+        document.execCommand('copy');
+      }
+      statusEl.textContent = 'Copied! Save as figma-export.json and run npm run import:figma.';
+    };
+
+    downloadBtn.onclick = () => {
+      const blob = new Blob([outEl.value], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'figma-export.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      statusEl.textContent = 'Downloaded figma-export.json!';
+    };
+
+    window.onmessage = (event) => {
+      const msg = event.data.pluginMessage;
+      if (!msg) return;
+      if (msg.type === 'seed-ok') {
+        const modeTxt = msg.info.multiModeUsed
+          ? 'single multi-mode "Semantic" collection'
+          : '6 separate 1-mode collections (Starter/Free plan fallback)';
+        statusEl.textContent =
+          `Done! Seeded ${msg.info.primitivesCount} primitives & ${msg.info.modesCount} modes (${modeTxt}). Open Local Variables in Figma to edit!`;
+      } else if (msg.type === 'export-ok') {
+        outEl.value = JSON.stringify(msg.payload, null, 2);
+        copyBtn.disabled = false;
+        downloadBtn.disabled = false;
+        statusEl.textContent = `Exported ${Object.keys(msg.payload).length} collection/mode bundles in W3C DTCG format!`;
+      } else if (msg.type === 'error') {
+        statusEl.textContent = `Error: ${msg.message}`;
+      }
+    };
+  </script>
+</body>
+</html>

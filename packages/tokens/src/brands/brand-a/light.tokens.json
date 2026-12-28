@@ -1,27 +1,66 @@
 {
   "semantic": {
-    "brandName": { "$value": "Brand A (Fintech)", "$type": "string" },
-    "fontFamilyVariable": { "$value": "InterVariable", "$type": "fontFamily" },
+    "brandName": {
+      "$value": "Brand A (Fintech)",
+      "$type": "string"
+    },
+    "fontFamilyVariable": {
+      "$value": "InterVariable",
+      "$type": "string"
+    },
     "surface": {
-      "canvas": { "$value": "{color.neutral.0}", "$type": "color" },
-      "elevated": { "$value": "{color.neutral.50}", "$type": "color" },
-      "border": { "$value": "{color.neutral.200}", "$type": "color" }
+      "canvas": {
+        "$value": "{color.neutral.0}",
+        "$type": "color"
+      },
+      "elevated": {
+        "$value": "{color.neutral.50}",
+        "$type": "color"
+      },
+      "border": {
+        "$value": "{color.neutral.200}",
+        "$type": "color"
+      }
     },
     "text": {
-      "primary": { "$value": "{color.neutral.900}", "$type": "color" },
-      "muted": { "$value": "{color.neutral.600}", "$type": "color" },
-      "onAction": { "$value": "{color.neutral.0}", "$type": "color" }
+      "primary": {
+        "$value": "{color.neutral.900}",
+        "$type": "color"
+      },
+      "muted": {
+        "$value": "{color.neutral.600}",
+        "$type": "color"
+      },
+      "onAction": {
+        "$value": "{color.neutral.0}",
+        "$type": "color"
+      }
     },
     "action": {
-      "primary": { "$value": "{color.blue.600}", "$type": "color" },
-      "primaryPressed": { "$value": "{color.blue.700}", "$type": "color" },
-      "focusRing": { "$value": "{color.blue.600}", "$type": "color" }
+      "primary": {
+        "$value": "{color.blue.600}",
+        "$type": "color"
+      },
+      "primaryPressed": {
+        "$value": "{color.blue.700}",
+        "$type": "color"
+      },
+      "focusRing": {
+        "$value": "{color.blue.600}",
+        "$type": "color"
+      }
     },
     "status": {
-      "danger": { "$value": "{color.red.700}", "$type": "color" }
+      "danger": {
+        "$value": "{color.red.700}",
+        "$type": "color"
+      }
     },
     "component": {
-      "buttonRadius": { "$value": "{radius.md}", "$type": "number" }
+      "buttonRadius": {
+        "$value": "{radius.md}",
+        "$type": "number"
+      }
     }
   }
 }
