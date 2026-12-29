@@ -6,9 +6,9 @@ export const theme = {
   "fontFamilyVariable": "InterVariable",
   "color": {
     "surface": {
-      "canvas": "#020617",
-      "elevated": "#0f172a",
-      "border": "#1e293b"
+      "canvas": "#0f172a",
+      "elevated": "#1e293b",
+      "border": "#475569"
     },
     "text": {
       "primary": "#f8fafc",

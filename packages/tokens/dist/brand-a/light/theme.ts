@@ -6,14 +6,14 @@ export const theme = {
   "fontFamilyVariable": "InterVariable",
   "color": {
     "surface": {
-      "canvas": "#ffffff",
+      "canvas": "#ededed",
       "elevated": "#f8fafc",
       "border": "#e2e8f0"
     },
     "text": {
       "primary": "#0f172a",
       "muted": "#475569",
-      "onAction": "#ffffff"
+      "onAction": "#ededed"
     },
     "action": {
       "primary": "#1d4ed8",

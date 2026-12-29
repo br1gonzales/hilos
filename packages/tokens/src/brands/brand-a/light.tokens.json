@@ -1,65 +1,65 @@
 {
   "semantic": {
-    "brandName": {
-      "$value": "Brand A (Fintech)",
-      "$type": "string"
-    },
-    "fontFamilyVariable": {
-      "$value": "InterVariable",
-      "$type": "string"
-    },
-    "surface": {
-      "canvas": {
-        "$value": "{color.neutral.0}",
-        "$type": "color"
-      },
-      "elevated": {
-        "$value": "{color.neutral.50}",
-        "$type": "color"
-      },
-      "border": {
-        "$value": "{color.neutral.200}",
-        "$type": "color"
-      }
-    },
-    "text": {
-      "primary": {
-        "$value": "{color.neutral.900}",
-        "$type": "color"
-      },
-      "muted": {
-        "$value": "{color.neutral.600}",
-        "$type": "color"
-      },
-      "onAction": {
-        "$value": "{color.neutral.0}",
-        "$type": "color"
-      }
-    },
     "action": {
+      "focusRing": {
+        "$type": "color",
+        "$value": "{color.blue.600}"
+      },
       "primary": {
-        "$value": "{color.blue.600}",
-        "$type": "color"
+        "$type": "color",
+        "$value": "{color.blue.600}"
       },
       "primaryPressed": {
-        "$value": "{color.blue.700}",
-        "$type": "color"
-      },
-      "focusRing": {
-        "$value": "{color.blue.600}",
-        "$type": "color"
+        "$type": "color",
+        "$value": "{color.blue.700}"
       }
     },
-    "status": {
-      "danger": {
-        "$value": "{color.red.700}",
-        "$type": "color"
-      }
+    "brandName": {
+      "$type": "string",
+      "$value": "Brand A (Fintech)"
     },
     "component": {
       "buttonRadius": {
-        "$value": "{radius.md}",
-        "$type": "number"
+        "$type": "number",
+        "$value": "{radius.md}"
+      }
+    },
+    "fontFamilyVariable": {
+      "$type": "string",
+      "$value": "InterVariable"
+    },
+    "status": {
+      "danger": {
+        "$type": "color",
+        "$value": "{color.red.700}"
+      }
+    },
+    "surface": {
+      "border": {
+        "$type": "color",
+        "$value": "{color.neutral.200}"
+      },
+      "canvas": {
+        "$type": "color",
+        "$value": "{color.neutral.0}"
+      },
+      "elevated": {
+        "$type": "color",
+        "$value": "{color.neutral.50}"
+      }
+    },
+    "text": {
+      "muted": {
+        "$type": "color",
+        "$value": "{color.neutral.600}"
+      },
+      "onAction": {
+        "$type": "color",
+        "$value": "{color.neutral.0}"
+      },
+      "primary": {
+        "$type": "color",
+        "$value": "{color.neutral.900}"
       }
     }
   }

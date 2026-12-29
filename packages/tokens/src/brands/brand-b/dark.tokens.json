@@ -1,65 +1,65 @@
 {
   "semantic": {
-    "brandName": {
-      "$value": "Brand B (Retail)",
-      "$type": "string"
-    },
-    "fontFamilyVariable": {
-      "$value": "PlusJakartaSansVariable",
-      "$type": "string"
-    },
-    "surface": {
-      "canvas": {
-        "$value": "{color.neutral.950}",
-        "$type": "color"
-      },
-      "elevated": {
-        "$value": "{color.neutral.900}",
-        "$type": "color"
-      },
-      "border": {
-        "$value": "{color.neutral.800}",
-        "$type": "color"
-      }
-    },
-    "text": {
-      "primary": {
-        "$value": "{color.neutral.50}",
-        "$type": "color"
-      },
-      "muted": {
-        "$value": "{color.neutral.300}",
-        "$type": "color"
-      },
-      "onAction": {
-        "$value": "{color.neutral.950}",
-        "$type": "color"
-      }
-    },
     "action": {
+      "focusRing": {
+        "$type": "color",
+        "$value": "{color.emerald.300}"
+      },
       "primary": {
-        "$value": "{color.emerald.300}",
-        "$type": "color"
+        "$type": "color",
+        "$value": "{color.emerald.300}"
       },
       "primaryPressed": {
-        "$value": "{color.emerald.400}",
-        "$type": "color"
-      },
-      "focusRing": {
-        "$value": "{color.emerald.300}",
-        "$type": "color"
+        "$type": "color",
+        "$value": "{color.emerald.400}"
       }
     },
-    "status": {
-      "danger": {
-        "$value": "{color.red.300}",
-        "$type": "color"
-      }
+    "brandName": {
+      "$type": "string",
+      "$value": "Brand B (Retail)"
     },
     "component": {
       "buttonRadius": {
-        "$value": "{radius.pill}",
-        "$type": "number"
+        "$type": "number",
+        "$value": "{radius.pill}"
+      }
+    },
+    "fontFamilyVariable": {
+      "$type": "string",
+      "$value": "PlusJakartaSansVariable"
+    },
+    "status": {
+      "danger": {
+        "$type": "color",
+        "$value": "{color.red.300}"
+      }
+    },
+    "surface": {
+      "border": {
+        "$type": "color",
+        "$value": "{color.neutral.800}"
+      },
+      "canvas": {
+        "$type": "color",
+        "$value": "{color.neutral.950}"
+      },
+      "elevated": {
+        "$type": "color",
+        "$value": "{color.neutral.900}"
+      }
+    },
+    "text": {
+      "muted": {
+        "$type": "color",
+        "$value": "{color.neutral.300}"
+      },
+      "onAction": {
+        "$type": "color",
+        "$value": "{color.neutral.950}"
+      },
+      "primary": {
+        "$type": "color",
+        "$value": "{color.neutral.50}"
       }
     }
   }
