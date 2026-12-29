@@ -63,7 +63,7 @@ export function TextField({
         }}
       />
       {errorMessage ? (
-        <View accessibilityLiveRegion="polite" accessibilityRole="alert">
+        <View accessible={true} accessibilityLiveRegion="polite" accessibilityRole="alert">
           <Text variant="caption" tone="danger">
             {errorMessage}
           </Text>

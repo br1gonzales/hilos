@@ -14,6 +14,7 @@
     "build:tokens": "node packages/tokens/scripts/build-tokens.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --test packages/ui/__tests__/*.test.mjs",
+    "test:rntl": "npm --workspace=@ds/ui run test:rntl",
     "storybook": "npm --workspace=@ds/demo run storybook",
     "build-storybook": "npm --workspace=@ds/demo run build-storybook"
   },
