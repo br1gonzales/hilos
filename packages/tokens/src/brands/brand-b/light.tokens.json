@@ -1,0 +1,66 @@
+{
+  "semantic": {
+    "action": {
+      "focusRing": {
+        "$type": "color",
+        "$value": "{color.emerald.700}"
+      },
+      "primary": {
+        "$type": "color",
+        "$value": "{color.emerald.700}"
+      },
+      "primaryPressed": {
+        "$type": "color",
+        "$value": "{color.emerald.800}"
+      }
+    },
+    "brandName": {
+      "$type": "string",
+      "$value": "Brand B (Retail)"
+    },
+    "component": {
+      "buttonRadius": {
+        "$type": "number",
+        "$value": "{radius.pill}"
+      }
+    },
+    "fontFamilyVariable": {
+      "$type": "string",
+      "$value": "PlusJakartaSansVariable"
+    },
+    "status": {
+      "danger": {
+        "$type": "color",
+        "$value": "{color.red.700}"
+      }
+    },
+    "surface": {
+      "border": {
+        "$type": "color",
+        "$value": "{color.neutral.200}"
+      },
+      "canvas": {
+        "$type": "color",
+        "$value": "{color.neutral.300}"
+      },
+      "elevated": {
+        "$type": "color",
+        "$value": "{color.neutral.50}"
+      }
+    },
+    "text": {
+      "muted": {
+        "$type": "color",
+        "$value": "{color.neutral.600}"
+      },
+      "onAction": {
+        "$type": "color",
+        "$value": "{color.neutral.0}"
+      },
+      "primary": {
+        "$type": "color",
+        "$value": "{color.neutral.900}"
+      }
+    }
+  }
+}

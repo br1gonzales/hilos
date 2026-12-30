@@ -1,0 +1,26 @@
+{
+  "name": "rn088-multibrand-design-system",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reference architecture for a ~45-component Multi-Brand React Native 0.88 Design System (W3C DTCG + Style Dictionary v4, Figma Variables GitHub Action sync, Froala WebView + HTML sanitization, Reanimated v4, Storybook RN, VoiceOver/TalkBack a11y).",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "sync:figma": "node packages/tokens/scripts/sync-figma-variables.mjs",
+    "import:figma": "node packages/tokens/scripts/import-plugin-export.mjs",
+    "build:tokens": "node packages/tokens/scripts/build-tokens.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test packages/ui/__tests__/*.test.mjs",
+    "test:rntl": "npm --workspace=@ds/ui run test:rntl",
+    "storybook": "npm --workspace=@ds/demo run storybook",
+    "build-storybook": "npm --workspace=@ds/demo run build-storybook"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.10",
+    "style-dictionary": "^4.3.0",
+    "typescript": "^5.9.2"
+  }
+}

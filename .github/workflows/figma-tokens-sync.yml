@@ -1,0 +1,70 @@
+name: Sync Figma Variables to Design Tokens
+
+on:
+  # 1. Manual trigger from GitHub Actions UI
+  workflow_dispatch:
+  # 2. Automated triggers:
+  #    - `figma_plugin_export`: 1-click "Save & Push" button inside our Free-plan Figma plugin!
+  #    - `figma_variables_published`: Figma Enterprise webhook via Variables REST API
+  repository_dispatch:
+    types: [figma_plugin_export, figma_variables_published]
+  # 3. Nightly drift check (Enterprise REST API)
+  schedule:
+    - cron: '0 6 * * 1-5'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync-tokens:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout hilos
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Import W3C DTCG payload from Figma Plugin API button
+        if: github.event_name == 'repository_dispatch' && github.event.action == 'figma_plugin_export'
+        env:
+          FIGMA_EXPORT_JSON: ${{ toJSON(github.event.client_payload.tokens) }}
+        run: |
+          node -e "require('node:fs').writeFileSync('/tmp/figma-export.json', process.env.FIGMA_EXPORT_JSON)"
+          npm run import:figma -- /tmp/figma-export.json
+
+      - name: Pull Figma Variables via Enterprise REST API
+        if: github.event.action != 'figma_plugin_export'
+        env:
+          FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
+          FIGMA_FILE_KEY: ${{ secrets.FIGMA_FILE_KEY }}
+        run: npm run sync:figma
+
+      - name: Compile multi-brand themes (Style Dictionary v4)
+        run: npm run build:tokens
+
+      - name: Gate on WCAG 2.1 AA contrast, strict TS & XSS sanitizer tests
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Open automated Pull Request in hilos with token diffs
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: chore/figma-tokens-sync
+          commit-message: 'chore(tokens): sync Figma Variables and rebuild Style Dictionary v4 themes'
+          title: 'chore(tokens): Sync Figma Variables (Brand A/B/C Light & Dark)'
+          body: |
+            ## Automated Figma Variables Sync
+            - Imported updated W3C DTCG tokens (`${{ github.event.action || github.event_name }}`).
+            - Rebuilt typed **React Native 0.88** multi-brand themes via **Style Dictionary v4**.
+            - Passed **WCAG 2.1 AA contrast (>= 4.5:1)** across all 6 `brand x mode` combinations and strict TypeScript.
+            - **Merging this PR into `main` automatically triggers `sync-to-kipu.yml`, opening a PR in `br1gonzales/kipu`.**
+          delete-branch: true

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 12px;
+      margin: 0;
+      padding: 14px;
+      color: var(--figma-color-text, #111);
+      background: var(--figma-color-bg, #fff);
+    }
+    h1 { font-size: 14px; margin: 0 0 6px; }
+    p { margin: 0 0 10px; opacity: 0.8; line-height: 1.4; }
+    .row { display: flex; gap: 8px; margin-bottom: 8px; }
+    label { display: block; font-size: 11px; font-weight: 600; margin-bottom: 3px; }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--figma-color-border, #ccc);
+      background: var(--figma-color-bg-secondary, #f8fafc);
+      color: var(--figma-color-text, #111);
+      font-size: 11px;
+      margin-bottom: 8px;
+    }
+    button {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--figma-color-border, #ccc);
+      background: var(--figma-color-bg-brand, #1D4ED8);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: var(--figma-color-bg-secondary, #f1f5f9);
+      color: var(--figma-color-text, #111);
+    }
+    button.push {
+      background: #047857;
+      border-color: #047857;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    #statusBox {
+      font-size: 11px;
+      padding: 8px;
+      border-radius: 6px;
+      background: var(--figma-color-bg-secondary, #f1f5f9);
+      border: 1px solid var(--figma-color-border, #ccc);
+      margin-bottom: 10px;
+      min-height: 18px;
+      line-height: 1.4;
+    }
+    #statusBox.ok { border-color: #059669; }
+    #statusBox.err { border-color: #DC2626; }
+    #statusLink {
+      display: none;
+      margin-top: 4px;
+      color: var(--figma-color-text-brand, #1D4ED8);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+    textarea {
+      width: 100%;
+      height: 145px;
+      box-sizing: border-box;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 10.5px;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid var(--figma-color-border, #ccc);
+      background: var(--figma-color-bg-secondary, #f8fafc);
+      color: var(--figma-color-text, #111);
+    }
+    details {
+      margin-bottom: 10px;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid var(--figma-color-border, #ccc);
+    }
+    summary { font-weight: 600; font-size: 11px; cursor: pointer; }
+    .hint { font-size: 10px; opacity: 0.72; margin: 0 0 6px; line-height: 1.35; }
+  </style>
+</head>
+<body>
+  <h1>Hilos - Multi-Brand Design System</h1>
+  <p>Works on <b>Free / Pro / Org / Enterprise</b> via the Figma Plugin API.</p>
+
+  <details>
+    <summary>GitHub Auto-Push Settings (saved locally in Figma)</summary>
+    <div style="margin-top:8px">
+      <label for="repoInput">Target Repo</label>
+      <input id="repoInput" type="text" value="br1gonzales/hilos" />
+      <label for="tokenInput">GitHub Fine-Grained PAT</label>
+      <p class="hint">
+        Required: <b>Contents (RW)</b>. For live PR polling also add <b>Actions (Read)</b> &amp; <b>Pull requests (Read)</b>.
+      </p>
+      <input id="tokenInput" type="password" placeholder="github_pat_..." />
+      <button id="saveSettingsBtn" class="secondary" style="width:100%">Save Settings Locally</button>
+    </div>
+  </details>
+
+  <div class="row">
+    <button id="seedBtn">1. Seed Variables</button>
+    <button id="exportBtn" class="secondary">2. Preview JSON</button>
+  </div>
+  <div class="row">
+    <button id="pushBtn" class="push">3. Save &amp; Push to Hilos (Triggers Kipu PR)</button>
+  </div>
+
+  <div id="statusBox">
+    <div id="statusText">Ready. Seed variables once, tweak colors in Figma, then click Save &amp; Push!</div>
+    <a id="statusLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+  </div>
+
+  <textarea id="output" placeholder="Exported W3C DTCG JSON will appear here..."></textarea>
+
+  <div class="row" style="margin-top:8px">
+    <button id="copyBtn" class="secondary" disabled>Copy JSON</button>
+    <button id="downloadBtn" class="secondary" disabled>Download JSON</button>
+  </div>
+
+  <script>
+    const statusBox = document.getElementById('statusBox');
+    const statusText = document.getElementById('statusText');
+    const statusLink = document.getElementById('statusLink');
+    const outEl = document.getElementById('output');
+    const copyBtn = document.getElementById('copyBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const pushBtn = document.getElementById('pushBtn');
+    const repoInput = document.getElementById('repoInput');
+    const tokenInput = document.getElementById('tokenInput');
+
+    const POLL_INTERVAL_MS = 4000;
+    const POLL_MAX_ATTEMPTS = 30; // ~2 minutes max
+    const SYNC_BRANCH = 'chore/figma-tokens-sync';
+    let activePollId = 0;
+
+    function setStatus(message, { tone = 'neutral', url = '', linkLabel = '' } = {}) {
+      statusText.textContent = message;
+      statusBox.className = tone === 'ok' ? 'ok' : tone === 'err' ? 'err' : '';
+      if (url && url.startsWith('https://github.com/')) {
+        statusLink.href = url;
+        statusLink.textContent = linkLabel || 'Open on GitHub →';
+        statusLink.style.display = 'inline-block';
+      } else {
+        statusLink.style.display = 'none';
+        statusLink.href = '#';
+        statusLink.textContent = '';
+      }
+    }
+
+    function sleep(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    function ghHeaders(token) {
+      return {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+      };
+    }
+
+    async function pollUntilPrReady(repo, token, sinceMs, pollId) {
+      const owner = repo.split('/')[0];
+      const actionsFallbackUrl = `https://github.com/${repo}/actions`;
+
+      for (let attempt = 1; attempt <= POLL_MAX_ATTEMPTS; attempt++) {
+        if (pollId !== activePollId) return; // Superseded by a newer push
+
+        let runsRes;
+        try {
+          runsRes = await fetch(
+            `https://api.github.com/repos/${repo}/actions/runs?event=repository_dispatch&per_page=5`,
+            { headers: ghHeaders(token) }
+          );
+        } catch (err) {
+          setStatus(`Polling paused due to network error: ${err instanceof Error ? err.message : String(err)}`, {
+            tone: 'err',
+            url: actionsFallbackUrl,
+            linkLabel: 'Check GitHub Actions →',
+          });
+          return;
+        }
+
+        if (runsRes.status === 403 || runsRes.status === 404) {
+          setStatus(
+            `Pushed! Grant Actions (Read) & Pull requests (Read) to this PAT to track PR status live.`,
+            { url: actionsFallbackUrl, linkLabel: 'Open Actions tab →' }
+          );
+          return;
+        }
+
+        if (runsRes.ok) {
+          const runsData = await runsRes.json();
+          const matchingRun = (runsData.workflow_runs || []).find(
+            (r) => Date.parse(r.created_at) >= sinceMs
+          );
+
+          if (!matchingRun) {
+            setStatus(`Sent to ${repo}! Waiting for GitHub Action to start… (${attempt}/${POLL_MAX_ATTEMPTS})`, {
+              url: actionsFallbackUrl,
+              linkLabel: 'View Actions →',
+            });
+          } else if (matchingRun.status !== 'completed') {
+            setStatus(
+              `⏳ Running Style Dictionary v4 & WCAG checks (${matchingRun.status})… (${attempt}/${POLL_MAX_ATTEMPTS})`,
+              { url: matchingRun.html_url, linkLabel: 'Watch Action run →' }
+            );
+          } else if (matchingRun.conclusion !== 'success') {
+            setStatus(
+              `❌ Sync failed (${matchingRun.conclusion}) — check WCAG contrast or CI logs.`,
+              { tone: 'err', url: matchingRun.html_url, linkLabel: 'Inspect failed run →' }
+            );
+            return;
+          } else {
+            // Action succeeded — check if a PR is open on chore/figma-tokens-sync
+            const prRes = await fetch(
+              `https://api.github.com/repos/${repo}/pulls?head=${encodeURIComponent(`${owner}:${SYNC_BRANCH}`)}&state=open`,
+              { headers: ghHeaders(token) }
+            );
+
+            if (prRes.status === 403 || prRes.status === 404) {
+              setStatus(
+                `✅ Sync succeeded! Grant Pull requests (Read) to show the PR link directly here.`,
+                { tone: 'ok', url: `https://github.com/${repo}/pulls`, linkLabel: 'Open Pull requests →' }
+              );
+              return;
+            }
+
+            if (prRes.ok) {
+              const prs = await prRes.json();
+              if (Array.isArray(prs) && prs.length > 0) {
+                const pr = prs[0];
+                setStatus(
+                  `✅ PR #${pr.number} ready in ${repo}! Merge it to trigger consumer PRs (e.g., kipu).`,
+                  { tone: 'ok', url: pr.html_url, linkLabel: `Review & merge PR #${pr.number} →` }
+                );
+              } else {
+                setStatus(
+                  `ℹ️ Sync finished — no PR needed (tokens already match main).`,
+                  { tone: 'ok', url: matchingRun.html_url, linkLabel: 'View completed run →' }
+                );
+              }
+              return;
+            }
+          }
+        }
+
+        await sleep(POLL_INTERVAL_MS);
+      }
+
+      if (pollId === activePollId) {
+        setStatus(
+          `Still waiting after ~2 minutes. Check the Actions tab for status.`,
+          { url: actionsFallbackUrl, linkLabel: 'Open Actions tab →' }
+        );
+      }
+    }
+
+    parent.postMessage({ pluginMessage: { type: 'load-settings' } }, '*');
+
+    document.getElementById('saveSettingsBtn').onclick = () => {
+      parent.postMessage({
+        pluginMessage: {
+          type: 'save-settings',
+          token: tokenInput.value.trim(),
+          repo: repoInput.value.trim() || 'br1gonzales/hilos',
+        },
+      }, '*');
+    };
+
+    document.getElementById('seedBtn').onclick = () => {
+      setStatus('Creating Primitives & Brand A/B/C Light/Dark variables...');
+      parent.postMessage({ pluginMessage: { type: 'seed-variables' } }, '*');
+    };
+
+    document.getElementById('exportBtn').onclick = () => {
+      setStatus('Reading local variable collections & aliases...');
+      parent.postMessage({ pluginMessage: { type: 'export-dtcg' } }, '*');
+    };
+
+    document.getElementById('pushBtn').onclick = () => {
+      if (!tokenInput.value.trim()) {
+        setStatus('Add your GitHub PAT inside "GitHub Auto-Push Settings" first!', { tone: 'err' });
+        return;
+      }
+      setStatus('Exporting variables and dispatching GitHub Action on hilos...');
+      parent.postMessage({ pluginMessage: { type: 'export-and-push' } }, '*');
+    };
+
+    copyBtn.onclick = async () => {
+      outEl.select();
+      try { await navigator.clipboard.writeText(outEl.value); } catch { document.execCommand('copy'); }
+      setStatus('Copied! Save as figma-export.json and run npm run import:figma.');
+    };
+
+    downloadBtn.onclick = () => {
+      const blob = new Blob([outEl.value], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'figma-export.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus('Downloaded figma-export.json!');
+    };
+
+    async function dispatchAndPoll(payload) {
+      const repo = repoInput.value.trim() || 'br1gonzales/hilos';
+      const token = tokenInput.value.trim();
+      const sinceMs = Date.now() - 5000;
+      const pollId = ++activePollId;
+
+      pushBtn.disabled = true;
+      try {
+        const res = await fetch(`https://api.github.com/repos/${repo}/dispatches`, {
+          method: 'POST',
+          headers: {
+            ...ghHeaders(token),
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            event_type: 'figma_plugin_export',
+            client_payload: { tokens: payload },
+          }),
+        });
+
+        if (res.status !== 204) {
+          const body = await res.text();
+          setStatus(`GitHub API error (${res.status}): ${body.slice(0, 180)}`, { tone: 'err' });
+          return;
+        }
+
+        setStatus(`Sent to ${repo}! Polling Action & PR status…`, {
+          url: `https://github.com/${repo}/actions`,
+          linkLabel: 'View Actions →',
+        });
+        await pollUntilPrReady(repo, token, sinceMs, pollId);
+      } finally {
+        if (pollId === activePollId) pushBtn.disabled = false;
+      }
+    }
+
+    window.onmessage = async (event) => {
+      const msg = event.data.pluginMessage;
+      if (!msg) return;
+      if (msg.type === 'settings-loaded') {
+        tokenInput.value = msg.token || '';
+        repoInput.value = msg.repo || 'br1gonzales/hilos';
+      } else if (msg.type === 'settings-saved') {
+        setStatus('Saved GitHub settings locally in Figma (never committed to Git).', { tone: 'ok' });
+      } else if (msg.type === 'seed-ok') {
+        const modeTxt = msg.info.multiModeUsed
+          ? 'single multi-mode collection'
+          : '6 separate 1-mode collections (Free plan fallback)';
+        setStatus(`Seeded ${msg.info.primitivesCount} primitives & ${msg.info.modesCount} modes (${modeTxt}).`, { tone: 'ok' });
+      } else if (msg.type === 'export-ok') {
+        outEl.value = JSON.stringify(msg.payload, null, 2);
+        copyBtn.disabled = false;
+        downloadBtn.disabled = false;
+        setStatus(`Exported ${Object.keys(msg.payload).length} DTCG bundles.`, { tone: 'ok' });
+      } else if (msg.type === 'push-ready') {
+        outEl.value = JSON.stringify(msg.payload, null, 2);
+        copyBtn.disabled = false;
+        downloadBtn.disabled = false;
+        try {
+          await dispatchAndPoll(msg.payload);
+        } catch (err) {
+          pushBtn.disabled = false;
+          setStatus(`Network error: ${err instanceof Error ? err.message : String(err)}`, { tone: 'err' });
+        }
+      } else if (msg.type === 'error') {
+        setStatus(`Error: ${msg.message}`, { tone: 'err' });
+      }
+    };
+  </script>
+</body>
+</html>

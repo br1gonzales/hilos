@@ -1,0 +1,79 @@
+name: Sync Design System Release to Kipu (Auto-PR)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/tokens/**'
+      - 'packages/ui/**'
+  workflow_dispatch:
+
+jobs:
+  sync-to-kipu:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KIPU_TOKEN: ${{ secrets.KIPU_SYNC_TOKEN != '' }}
+    steps:
+      - name: Verify KIPU_SYNC_TOKEN secret is configured
+        if: env.HAS_KIPU_TOKEN != 'true'
+        run: |
+          echo "::warning::KIPU_SYNC_TOKEN secret is not set yet in br1gonzales/hilos. Add a fine-grained PAT scoped to br1gonzales/kipu (Contents: RW, Pull requests: RW) to enable automatic PRs."
+          exit 0
+
+      - name: Checkout hilos (Design System)
+        if: env.HAS_KIPU_TOKEN == 'true'
+        uses: actions/checkout@v4
+        with:
+          path: hilos
+
+      - name: Setup Node.js 22
+        if: env.HAS_KIPU_TOKEN == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: hilos/package-lock.json
+
+      - name: Build, verify & pack @ds/tokens and @ds/ui tarballs
+        if: env.HAS_KIPU_TOKEN == 'true'
+        working-directory: hilos
+        run: |
+          npm ci
+          npm run build:tokens
+          npm run typecheck
+          npm test
+          mkdir -p /tmp/ds-vendor
+          npm pack ./packages/tokens --pack-destination /tmp/ds-vendor
+          npm pack ./packages/ui --pack-destination /tmp/ds-vendor
+
+      - name: Checkout kipu (Consuming App)
+        if: env.HAS_KIPU_TOKEN == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: br1gonzales/kipu
+          token: ${{ secrets.KIPU_SYNC_TOKEN }}
+          path: kipu
+
+      - name: Swap updated Design System tarballs into kipu/vendor
+        if: env.HAS_KIPU_TOKEN == 'true'
+        run: |
+          rm -f kipu/vendor/*.tgz
+          cp /tmp/ds-vendor/*.tgz kipu/vendor/
+
+      - name: Open automated Pull Request in br1gonzales/kipu
+        if: env.HAS_KIPU_TOKEN == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          path: kipu
+          token: ${{ secrets.KIPU_SYNC_TOKEN }}
+          branch: chore/hilos-ds-sync
+          commit-message: 'chore(ds): update @ds/tokens & @ds/ui from br1gonzales/hilos'
+          title: 'chore(ds): Sync latest Design System from hilos (${{ github.sha }})'
+          body: |
+            ## Automated `hilos → kipu` Design System Sync
+            Triggered automatically from **`br1gonzales/hilos`** commit `${{ github.sha }}`.
+
+            - Rebuilt `@ds/tokens` (Style Dictionary v4) & `@ds/ui` (RN 0.88).
+            - Passed `hilos` **WCAG 2.1 AA contrast (`>= 4.5:1`)**, strict TypeScript, and XSS sanitizer tests.
+            - Updated `vendor/*.tgz` — **zero changes required in Kipu product screens.**
+          delete-branch: true

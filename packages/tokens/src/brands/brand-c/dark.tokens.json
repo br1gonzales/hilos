@@ -1,0 +1,66 @@
+{
+  "semantic": {
+    "action": {
+      "focusRing": {
+        "$type": "color",
+        "$value": "{color.violet.300}"
+      },
+      "primary": {
+        "$type": "color",
+        "$value": "{color.violet.300}"
+      },
+      "primaryPressed": {
+        "$type": "color",
+        "$value": "{color.violet.400}"
+      }
+    },
+    "brandName": {
+      "$type": "string",
+      "$value": "Brand C (Telecom)"
+    },
+    "component": {
+      "buttonRadius": {
+        "$type": "number",
+        "$value": "{radius.sm}"
+      }
+    },
+    "fontFamilyVariable": {
+      "$type": "string",
+      "$value": "DMMonoSansVariable"
+    },
+    "status": {
+      "danger": {
+        "$type": "color",
+        "$value": "{color.red.300}"
+      }
+    },
+    "surface": {
+      "border": {
+        "$type": "color",
+        "$value": "{color.neutral.800}"
+      },
+      "canvas": {
+        "$type": "color",
+        "$value": "{color.neutral.950}"
+      },
+      "elevated": {
+        "$type": "color",
+        "$value": "{color.neutral.900}"
+      }
+    },
+    "text": {
+      "muted": {
+        "$type": "color",
+        "$value": "{color.neutral.300}"
+      },
+      "onAction": {
+        "$type": "color",
+        "$value": "{color.neutral.950}"
+      },
+      "primary": {
+        "$type": "color",
+        "$value": "{color.neutral.50}"
+      }
+    }
+  }
+}
