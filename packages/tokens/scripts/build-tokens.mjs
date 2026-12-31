@@ -6,7 +6,7 @@ import StyleDictionary from 'style-dictionary';
 /**
  * Style Dictionary v4 Multi-Brand Builder (ESM + W3C DTCG)
  *
- * Compiles 3 brands (brand-a, brand-b, brand-c) x 2 modes (light, dark)
+ * Compiles 4 brands (brand-a, brand-b, brand-c, umbral) x 2 modes (light, dark)
  * into zero-runtime-overhead TypeScript & ESM theme modules for React Native 0.88.
  */
 
@@ -14,7 +14,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PKG_ROOT = path.resolve(__dirname, '..');
 const DIST_DIR = path.join(PKG_ROOT, 'dist');
 
-const BRANDS = ['brand-a', 'brand-b', 'brand-c'];
+const BRANDS = ['brand-a', 'brand-b', 'brand-c', 'umbral'];
 const MODES = ['light', 'dark'];
 
 // Register custom format emitting nested semantic + scale tokens (no raw primitive color leaks!)
@@ -124,8 +124,10 @@ import { theme as brandBLight } from './brand-b/light/theme.ts';
 import { theme as brandBDark } from './brand-b/dark/theme.ts';
 import { theme as brandCLight } from './brand-c/light/theme.ts';
 import { theme as brandCDark } from './brand-c/dark/theme.ts';
+import { theme as umbralLight } from './umbral/light/theme.ts';
+import { theme as umbralDark } from './umbral/dark/theme.ts';
 
-export type BrandId = 'brand-a' | 'brand-b' | 'brand-c';
+export type BrandId = 'brand-a' | 'brand-b' | 'brand-c' | 'umbral';
 export type ThemeMode = 'light' | 'dark';
 
 export interface SemanticTheme {
@@ -151,6 +153,7 @@ export const themes: Record<BrandId, Record<ThemeMode, SemanticTheme>> = {
   'brand-a': { light: brandALight as SemanticTheme, dark: brandADark as SemanticTheme },
   'brand-b': { light: brandBLight as SemanticTheme, dark: brandBDark as SemanticTheme },
   'brand-c': { light: brandCLight as SemanticTheme, dark: brandCDark as SemanticTheme },
+  'umbral': { light: umbralLight as SemanticTheme, dark: umbralDark as SemanticTheme },
 };
 `;
 
@@ -161,17 +164,20 @@ import { theme as brandBLight } from './brand-b/light/theme.mjs';
 import { theme as brandBDark } from './brand-b/dark/theme.mjs';
 import { theme as brandCLight } from './brand-c/light/theme.mjs';
 import { theme as brandCDark } from './brand-c/dark/theme.mjs';
+import { theme as umbralLight } from './umbral/light/theme.mjs';
+import { theme as umbralDark } from './umbral/dark/theme.mjs';
 
 export const themes = {
   'brand-a': { light: brandALight, dark: brandADark },
   'brand-b': { light: brandBLight, dark: brandBDark },
   'brand-c': { light: brandCLight, dark: brandCDark },
+  'umbral': { light: umbralLight, dark: umbralDark },
 };
 `;
 
   await fs.writeFile(path.join(DIST_DIR, 'index.ts'), tsIndex, 'utf8');
   await fs.writeFile(path.join(DIST_DIR, 'index.mjs'), mjsIndex, 'utf8');
-  console.log('[build:tokens] Successfully compiled 6 brand/mode themes via Style Dictionary v4.');
+  console.log('[build:tokens] Successfully compiled 8 brand/mode themes via Style Dictionary v4.');
 }
 
 buildAll().catch((err) => {

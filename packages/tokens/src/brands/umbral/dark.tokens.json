@@ -1,0 +1,66 @@
+{
+  "semantic": {
+    "action": {
+      "focusRing": {
+        "$type": "color",
+        "$value": "#9DC3D4"
+      },
+      "primary": {
+        "$type": "color",
+        "$value": "#9DC3D4"
+      },
+      "primaryPressed": {
+        "$type": "color",
+        "$value": "#7BA9BE"
+      }
+    },
+    "brandName": {
+      "$type": "string",
+      "$value": "Umbral (Pulseras Artesanales)"
+    },
+    "component": {
+      "buttonRadius": {
+        "$type": "number",
+        "$value": "{radius.sm}"
+      }
+    },
+    "fontFamilyVariable": {
+      "$type": "string",
+      "$value": "Georgia"
+    },
+    "status": {
+      "danger": {
+        "$type": "color",
+        "$value": "{color.red.300}"
+      }
+    },
+    "surface": {
+      "border": {
+        "$type": "color",
+        "$value": "#2A3F4B"
+      },
+      "canvas": {
+        "$type": "color",
+        "$value": "#131313"
+      },
+      "elevated": {
+        "$type": "color",
+        "$value": "#1C2429"
+      }
+    },
+    "text": {
+      "muted": {
+        "$type": "color",
+        "$value": "#9FB2BD"
+      },
+      "onAction": {
+        "$type": "color",
+        "$value": "#162A34"
+      },
+      "primary": {
+        "$type": "color",
+        "$value": "#F7F5F0"
+      }
+    }
+  }
+}
